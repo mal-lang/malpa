@@ -1,0 +1,8 @@
+language = "./examples/languages/my-language.mal"
+model = "./examples/models/netsec-classic-network-model.json"
+patterns = "./examples/patterns/patterns_simple.json"
+
+simulations = 50
+apply_mitigations = false
+keep_database = false
+log_dir = "logs"

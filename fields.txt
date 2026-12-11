@@ -1,0 +1,16 @@
+| Field                  | Meaning                                                                                                                                                                                  |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Pattern**            | The identifier of the pattern, e.g. `firewallAdminReachable`.                                                                                                                            |
+| **Positive**           | Number of simulations where the **complete attack path `p2` exists**. This is a successful/full match.                                                                                   |
+| **Negative**           | Number of simulations where `p2` does **not** exist, but **all `p2p*` checkpoints exist**. The relevant nodes all appeared, but not in the required attack-path relationship/order.      |
+| **Incomplete**         | Number of simulations where `p2` does not exist, but **at least one `p2p*` checkpoint exists**. Some relevant activity occurred, but not enough for positive or negative classification. |
+| **No match**           | Number of simulations where neither the complete `p2` nor any `p2p*` checkpoint was observed.                                                                                            |
+| **Threshold**          | `Positive / (Positive + Negative)`. This is the fraction of **decisive simulations** that resulted in a positive match. Incomplete and no-match simulations are excluded.                |
+| **Decisive**           | `Positive + Negative`. Number of simulations that actually contributed to the threshold calculation.                                                                                     |
+| **Coverage**           | `Decisive / Total simulations`. This tells you how much of your experiment produced enough evidence for a positive-vs-negative decision.                                                 |
+| **Paths**              | Total number of full `p2` paths returned across all positive simulations. A single positive simulation can contain multiple matching paths.                                              |
+| **Avg paths/positive** | `Paths / Positive`. Average number of full matching paths per positive simulation.                                                                                                       |
+| **Min**                | Shortest `p2` path length among positive simulations.                                                                                                                                    |
+| **Avg**                | Average `p2` path length among positive simulations.                                                                                                                                     |
+| **Max**                | Longest `p2` path length among positive simulations.                                                                                                                                     |
+

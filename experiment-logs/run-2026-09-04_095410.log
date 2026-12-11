@@ -1,0 +1,7 @@
+2026-09-04 09:54:10 INFO     __main__ [main:161] Starting MALPA simulation
+2026-09-04 09:54:10 INFO     __main__ [main:162] Language: /home/gnc/malpa/examples/languages/minimal_network.mal
+2026-09-04 09:54:10 INFO     __main__ [main:163] Model: /home/gnc/malpa/examples/models/netsec-classic-network-model.json
+2026-09-04 09:54:10 INFO     __main__ [main:164] Patterns: /home/gnc/malpa/examples/patterns/patterns_simple.json
+2026-09-04 09:54:10 INFO     __main__ [main:165] Detailed log: /home/gnc/malpa/experiment-logs/run-2026-09-04_095410.log
+2026-09-04 09:54:10 INFO     __main__ [main:174] No mitigations selected
+2026-09-04 09:54:10 INFO     maltoolbox [<module>:74] Set loggin level of maltoolbox to 20.

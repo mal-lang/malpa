@@ -1,0 +1,31 @@
+{
+  "assets": {
+    "0": {"name": "WebApp", "type": "Application", "associated_assets": {"credentials": {"3": "SharedAdminCredential"}, "computer": {"6": "WebServer"}, "backupCopy": {"14": "WebAppBackup"}}},
+    "1": {"name": "DatabaseApp", "type": "Application", "associated_assets": {"credentials": {"3": "SharedAdminCredential"}, "computer": {"7": "DatabaseServer"}}},
+    "2": {"name": "LoggingApp", "type": "Application", "associated_assets": {"credentials": {"15": "LoggingCredential"}, "computer": {"16": "LoggingServer"}}},
+    "3": {"name": "SharedAdminCredential", "type": "Credential", "associated_assets": {"usedByApplications": {"0": "WebApp", "1": "DatabaseApp"}}},
+    "4": {"name": "FirewallAdminCredential", "type": "Credential", "associated_assets": {"usedByApplications": {"5": "FirewallAdminApp"}}},
+    "5": {"name": "FirewallAdminApp", "type": "Application", "associated_assets": {"credentials": {"4": "FirewallAdminCredential"}, "computer": {"17": "AdminWorkstation"}, "managedFirewall": {"13": "ProductionFirewall"}}},
+    "6": { "name": "WebServer", "type": "Computer", "associated_assets": { "hostedApplications": { "0": "WebApp" }, "network": { "12": "DMZ", "11": "BackupNetwork" } } },
+    "7": {"name": "DatabaseServer", "type": "Computer", "associated_assets": {"hostedApplications": {"1": "DatabaseApp"}, "network": {"8": "ProductionNetwork"}}},
+    "8": {"name": "ProductionNetwork", "type": "Network", "associated_assets": {"connectedComputers": {"7": "DatabaseServer", "16": "LoggingServer", "17": "AdminWorkstation"}, "connectedFirewalls": {"13": "ProductionFirewall"}}},
+    "9": {"name": "InternetNetwork", "type": "Network", "associated_assets": {"connectedComputers": {}, "connectedFirewalls": {"13": "ProductionFirewall"}}},
+    "10": {"name": "ManagementNetwork", "type": "Network", "associated_assets": {"connectedComputers": {}}},
+    "11": { "name": "BackupNetwork", "type": "Network", "associated_assets": { "connectedComputers": { "19": "BackupServer", "6": "WebServer" } } },
+    "12": {"name": "DMZ", "type": "Network", "associated_assets": {"connectedComputers": {"6": "WebServer"}, "connectedFirewalls": {"13": "ProductionFirewall"}}},
+    "13": {"name": "ProductionFirewall", "type": "Firewall", "associated_assets": {"managementApplication": {"5": "FirewallAdminApp"}, "network": {"9": "InternetNetwork", "12": "DMZ", "8": "ProductionNetwork"}}},
+    "14": {"name": "WebAppBackup", "type": "Application", "associated_assets": {"backupOf": {"0": "WebApp"}, "computer": {"19": "BackupServer"}}},
+    "15": {"name": "LoggingCredential", "type": "Credential", "associated_assets": {"usedByApplications": {"2": "LoggingApp"}}},
+    "16": {"name": "LoggingServer", "type": "Computer", "associated_assets": {"hostedApplications": {"2": "LoggingApp"}, "network": {"8": "ProductionNetwork"}}},
+    "17": {"name": "AdminWorkstation", "type": "Computer", "associated_assets": {"hostedApplications": {"5": "FirewallAdminApp"}, "network": {"8": "ProductionNetwork"}}},
+    "19": {"name": "BackupServer", "type": "Computer", "associated_assets": {"hostedApplications": {"14": "WebAppBackup"}, "network": {"11": "BackupNetwork"}}}
+  },
+  "metadata": {
+    "MAL-Toolbox Version": "2.9.0",
+    "info": "Created by the mal-toolbox model python module.",
+    "langID": "org.mal-lang.netsec",
+    "langVersion": "1.0.0",
+    "malVersion": "0.1.0-SNAPSHOT",
+    "name": "netsec-classic-network-model"
+  }
+}

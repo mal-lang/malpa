@@ -1,0 +1,4 @@
+If you want to test the simulation level pattern and trigger the match
+"artificially", go to the file: malpa/simulation_service.py
+and change the entry point from: "WebServer:access" to "LoggingServer:access"
+or whatever attack step closer tot the production network.

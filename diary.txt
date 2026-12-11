@@ -1,0 +1,8 @@
+As entry point "LoggingServer:access"
+and goal "FirewallAdminApp:access", we get this:
+
+Pattern                    | Positive | Negative | Incomplete | No match | Threshold | Decisive | Coverage | Paths | Avg paths/positive | Min |  Avg | Max
+---------------------------+----------+----------+------------+----------+-----------+----------+----------+-------+--------------------+-----+------+----
+firewallAdminReachable     |        0 |        0 |          0 |      100 |       N/A |        0 |     0.0% |     0 |               0.00 |   - |    - |   -
+backupInternetReachable    |        0 |        0 |          0 |      100 |       N/A |        0 |     0.0% |     0 |               0.00 |   - |    - |   -
+adminWorkstationCompromise |       97 |        0 |          0 |        3 |    100.0% |       97 |    97.0% |  2515 |              25.93 |   2 | 7.11 |  17

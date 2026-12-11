@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "malpa"
+version = "0.1.0"
+description = "MAL pattern analysis on top of Neo4j"
+requires-python = ">=3.10"
+dependencies = [
+    "py2neo==2021.2.4",
+    "mal-toolbox==2.10.2",
+    "mal-simulator==3.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<9",
+]
+
+[tool.setuptools.packages.find]
+include = ["malpa*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

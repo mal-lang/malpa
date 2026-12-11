@@ -1,0 +1,152 @@
+{
+    "singleCredential": {
+        "name": "singleCredential",
+        "scope": "asset",
+        "description": "Using a single credential for an app is dangerous!",
+        "badPattern": [
+            "MATCH p1 = (app:Application)-[:credentials]->(cred:Credential)",
+            "WITH p1, app, collect(cred) AS credentials",
+            "WHERE size(credentials) < 2",
+            "RETURN p1"
+
+        ],
+
+        "mitigation": [
+            "MERGE (mfa:Credential {",
+            "    name: app.name + \"-MFA\" })",
+            "MERGE (app)-[:credentials]->(mfa)"
+         ]
+    },
+
+    "credentialReuse": {
+    "name": "credentialReuse",
+    "scope": "asset",
+    "description": "The same credential is reused by multiple applications!",
+    "badPattern": [
+        "MATCH p1 = (app1:Application)-[r1:credentials]->(cred:Credential)-[r2:usedByApplications]->(app2:Application)",
+        "WHERE id(app1) < id(app2)",
+        "RETURN p1"
+    ],
+    "mitigation": [
+        "CREATE (app1Cred:Credential {name: app1.name + '-Credential'})",
+        "CREATE (app1)-[:credentials]->(app1Cred)",
+        "CREATE (app1Cred)-[:usedByApplications]->(app1)",
+
+        "CREATE (app2Cred:Credential {name: app2.name + '-Credential'})",
+        "CREATE (app2)-[:credentials]->(app2Cred)",
+        "CREATE (app2Cred)-[:usedByApplications]->(app2)",
+
+        "DETACH DELETE cred"
+    ]
+    },
+
+
+    "firewallAdminReachable": {
+    "name": "firewallAdminReachable",
+    "scope": "simulation",
+    "description": "Firewall administration should not be reachable from an external network.",
+    "badPattern": [
+        "MATCH p1 = (admin:Application)-[:managedFirewall]->(fw:Firewall)",
+        "MATCH (admin)-[:computer]->(adminComputer:Computer)",
+        "MATCH (adminComputer)-[:network]->(adminNetwork:Network)",
+
+        "MATCH (entryApp:Application)-[:computer]->(entryComputer:Computer)",
+        "MATCH (entryComputer)-[:network]->(internet:Network)",
+        "WHERE internet.name = 'InternetNetwork'",
+
+        "MATCH p2p1 = (entrySim:Computer)",
+        "WHERE entrySim.graph_type = 'simulation'",
+        "  AND entrySim.asset_name = entryComputer.name",
+        "  AND entrySim.asset_type = entryComputer.asset_type",
+        "  AND entrySim.atkname = 'access'",
+
+        "MATCH p2p2 = (adminSim:Application)",
+        "WHERE adminSim.graph_type = 'simulation'",
+        "  AND adminSim.asset_name = admin.name",
+        "  AND adminSim.asset_type = admin.asset_type",
+        "  AND adminSim.atkname = 'access'",
+
+        "MATCH p2 = (entrySim)-[*1..]->(adminSim)",
+        "WITH p1, p2",
+        "ORDER BY length(p2)",
+        "LIMIT 1",
+
+        "RETURN p1, p2"
+    ],
+    "mitigation": []
+},
+
+"backupInternetReachable": {
+    "name": "backupInternetReachable",
+    "scope": "simulation",
+    "description": "The backup must not be reachable from an Internet-connected entry point.",
+    "badPattern": [
+        "MATCH p1 = (backup:Application)-[:backupOf]->(protected:Application)",
+
+        "MATCH (entryApp:Application)-[:computer]->(entryComputer:Computer)",
+        "MATCH (entryComputer)-[:network]->(internet:Network)",
+        "WHERE internet.name = 'InternetNetwork'",
+
+        "MATCH p2p1 = (entrySim:Computer)",
+        "WHERE entrySim.graph_type = 'simulation'",
+        "  AND entrySim.asset_name = entryComputer.name",
+        "  AND entrySim.asset_type = entryComputer.asset_type",
+        "  AND entrySim.atkname = 'access'",
+
+        "MATCH p2p2 = (backupSim:Application)",
+        "WHERE backupSim.graph_type = 'simulation'",
+        "  AND backupSim.asset_name = backup.name",
+        "  AND backupSim.asset_type = backup.asset_type",
+        "  AND backupSim.atkname = 'access'",
+
+        "MATCH p2 = (entrySim)-[*1..]->(backupSim)",
+
+        "WITH p1, p2",
+        "ORDER BY length(p2)",
+        "LIMIT 1",
+
+        "RETURN p1, p2"
+    ],
+    "mitigation": []
+},
+
+"adminWorkstationCompromise": {
+    "name": "adminWorkstationCompromise",
+    "scope": "simulation",
+    "description": "The admin workstation should not be on the vulnerable/exposed network.",
+    "badPattern": [
+        "MATCH p1 = (adminComputer:Computer {graph_type: 'asset', name: 'AdminWorkstation'})-[:network]->(adminNetwork:Network {graph_type: 'asset'})",
+
+        "MATCH (adminSim:Computer)",
+        "WHERE adminSim.graph_type = 'simulation'",
+        "  AND adminSim.asset_name = adminComputer.name",
+        "  AND adminSim.asset_type = 'Computer'",
+        "  AND adminSim.atkname = 'compromise'",
+
+        "MATCH (firstNetworkSim:Network)",
+        "WHERE firstNetworkSim.graph_type = 'simulation'",
+        "  AND firstNetworkSim.asset_type = 'Network'",
+        "  AND firstNetworkSim.simulation_id = adminSim.simulation_id",
+        "  AND firstNetworkSim.asset_name = adminNetwork.name",
+        "  AND firstNetworkSim.atkname = 'access'",
+
+        "  AND firstNetworkSim.step_index < adminSim.step_index",
+
+        "  AND NOT EXISTS {",
+        "      MATCH (earlierNetworkSim:Network)",
+        "      WHERE earlierNetworkSim.graph_type = 'simulation'",
+        "        AND earlierNetworkSim.asset_type = 'Network'",
+        "        AND earlierNetworkSim.simulation_id = adminSim.simulation_id",
+        "        AND earlierNetworkSim.atkname = 'access'",
+        "        AND earlierNetworkSim.step_index < firstNetworkSim.step_index",
+        "  }",
+
+        "MATCH p2 = (firstNetworkSim)-[*1..]->(adminSim)",
+
+        "RETURN p1, p2, adminSim.simulation_id AS simulation_id",
+        "ORDER BY simulation_id, firstNetworkSim.step_index"
+    ],
+    "mitigation": []
+}
+
+}

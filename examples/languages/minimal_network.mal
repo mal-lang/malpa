@@ -1,0 +1,72 @@
+#id: "org.mal-lang.netsec"
+#version: "1.0.0"
+
+category System {
+
+    asset Application {
+
+        | access
+            -> computer.access
+
+        | authenticate
+            -> credentials.use
+
+        | compromise
+            -> backupCopy.compromise
+
+        | administer
+            -> managedFirewall.manage
+    }
+
+    asset Credential {
+
+        | use
+    }
+
+    asset Computer {
+
+        | access
+            -> compromise,
+               hostedApplications.access,
+               network.access
+
+        | compromise
+            -> hostedApplications.access
+    }
+
+    asset Network {
+
+        | access
+            -> connectedComputers.access,
+               connectedFirewalls.access
+
+        | isolated
+    }
+
+    asset Firewall {
+
+        | access
+            -> network.access
+
+        | manage
+            -> managementApplication.administer
+
+        | compromise
+            -> manage
+    }
+}
+
+associations {
+
+    Application [usedByApplications] * <-- AppCredential --> * [credentials] Credential
+
+    Application [hostedApplications] * <-- ApplicationHost --> * [computer] Computer
+
+    Computer [connectedComputers] * <-- ComputerNetwork --> * [network] Network
+
+    Firewall [connectedFirewalls] * <-- FirewallNetwork --> * [network] Network
+
+    Application [managementApplication] * <-- FirewallManagement --> * [managedFirewall] Firewall
+
+    Application [backupOf] * <-- ApplicationBackup --> * [backupCopy] Application
+}
